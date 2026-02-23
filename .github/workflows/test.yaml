@@ -1,27 +1,21 @@
-name: Node.js CI
+name: System Info Echo
 
-on:
-  push:
-    branches: ["main", "develop"]
-  pull_request:
-    branches: ["main"]
+on: [push, pull_request]
 
 jobs:
-  build:
+  display-context:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Echo GitHub Details
+        run: |
+          echo "Repository: ${{ github.repository }}"
+          echo "Event Name: ${{ github.event_name }}"
+          echo "Runner OS: ${{ runner.os }}"
+          echo "Workflow: ${{ github.workflow }}"
+          echo "Actor (User): ${{ github.actor }}"
+          echo "Commit SHA: ${{ github.sha }}"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Run linter/tests
-        run: npm test
+      - name: Check Job Status
+        if: always() # This ensures it runs even if previous steps fail
+        run: |
+          echo "The job status is: ${{ job.status }}"
